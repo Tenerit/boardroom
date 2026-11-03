@@ -82,5 +82,10 @@ default 15 runs ≈ $12. On a subscription it comes out of your quota, not your 
 - **Same base model across hats:** high stability does not rule out a *shared* blind spot
   (that's what the chair's ground-truth anchoring and "same facts, independent framing"
   are for — see `skills/review/SKILL.md`).
+- **Effort and CLI version.** The runner pins effort for the chair and every hat
+  (`--effort`, default `high`, via `CLAUDE_CODE_EFFORT_LEVEL` and
+  `CLAUDE_CODE_SUBAGENT_EFFORT`) and records the Claude Code version on every run: since
+  2.1.317 a hat on a different model than the session uses that model's own effort, so an
+  unpinned run measures a moving target.
 - Model version and the user's global `CLAUDE.md` (still loaded in headless mode) move
   these numbers — record the model and date alongside any published result.

@@ -10,6 +10,7 @@
 //   node eval/run.mjs --dry-run            # show what would run and the estimated cost
 //   node eval/run.mjs                      # every fixture, 5 runs each, --light
 //   node eval/run.mjs --only paykit --runs 2 --depth standard
+//   node eval/run.mjs --effort medium     # pinned effort for chair + hats (default: high)
 //
 // Needs `claude` on PATH, logged in (`claude auth status`), and the boardroom plugin
 // installed. Runs are appended: eval/runs/<fixture>/run-<k>.md (the report) and
@@ -34,10 +35,14 @@ const runs = Number(opt('runs', 5));
 const depth = opt('depth', 'light');
 const only = opt('only', null)?.split(',');
 const dryRun = args.includes('--dry-run');
+// Pin effort for the chair AND every hat. Since Claude Code 2.1.317, a subagent on a
+// different model than the session (our sonnet hats) uses that model's own effort
+// instead of the session's — unpinned, the measured number drifts with CLI versions.
+const effort = opt('effort', 'high');
 
 // Measured on the first real run (v0.11.0, --light, 3 hats on Opus): $0.81 per run.
 // Only used for the --dry-run estimate; standard/deep seat more hats and cost more.
-const USD_PER_LIGHT_RUN = 0.81;
+const USD_PER_LIGHT_RUN = 0.61; // measured mean, 15 runs, 2026-10-09
 
 const expected = JSON.parse(readFileSync(join(here, 'expected.json'), 'utf8'));
 const fixtures = Object.keys(expected).filter((f) => !f.startsWith('_') && (!only || only.includes(f)));
@@ -74,7 +79,8 @@ function runClaude(cwd, prompt) {
   // shell: true so Windows resolves the npm `claude.cmd` shim; every argument is quoted.
   const cmd = ['claude', ...argv.map((a) => `"${a}"`)].join(' ');
   const r = spawnSync(cmd, {
-    cwd, shell: true, encoding: 'utf8', timeout: 20 * 60_000, maxBuffer: 64 * 1024 * 1024,
+    cwd, shell: true, encoding: 'utf8',
+    env: { ...process.env, CLAUDE_CODE_EFFORT_LEVEL: effort, CLAUDE_CODE_SUBAGENT_EFFORT: effort }, timeout: 20 * 60_000, maxBuffer: 64 * 1024 * 1024,
   });
   if (r.error) throw r.error;
   try {
@@ -99,8 +105,10 @@ function neutralCopy(name) {
 const nextIndex = (dir) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => /^run-\d+\.md$/.test(f)).length + 1 : 1;
 
+// Recorded on every run: behaviour (and so the stability number) changes between CLI versions.
+const claudeVersion = (spawnSync('claude --version', { shell: true, encoding: 'utf8' }).stdout || '').trim().split(' ')[0] || null;
 const total = fixtures.length * runs;
-console.log(`boardroom eval: ${fixtures.join(', ')} × ${runs} run(s), --${depth} → ${total} run(s)`);
+console.log(`boardroom eval: ${fixtures.join(', ')} × ${runs} run(s), --${depth}, effort ${effort}, Claude Code ${claudeVersion} → ${total} run(s)`);
 if (depth === 'light') console.log(`estimated cost ≈ $${(total * USD_PER_LIGHT_RUN).toFixed(2)} API-equivalent (quota on a subscription)`);
 else console.log('estimated cost: higher than --light (more hats per run)');
 
@@ -140,7 +148,7 @@ for (const fx of fixtures) {
     const denied = (j.permission_denials ?? []).map((d) =>
       `${d.tool_name}:${JSON.stringify(d.tool_input?.command ?? d.tool_input ?? '').slice(0, 80)}`);
     appendFileSync(join(outRoot, 'costs.jsonl'), JSON.stringify({
-      fixture: fx, run: k, depth, stage, decision,
+      fixture: fx, run: k, depth, stage, decision, effort, claude_version: claudeVersion,
       cost_usd: j.total_cost_usd, duration_ms: j.duration_ms, denied, at: new Date().toISOString(),
     }) + '\n');
     console.log(`${decision ?? 'NO DECISION'}  $${(j.total_cost_usd ?? 0).toFixed(2)}${denied.length ? `  (${denied.length} denied)` : ''}`);

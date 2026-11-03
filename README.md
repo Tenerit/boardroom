@@ -243,7 +243,7 @@ N× on fixed fixtures and reports **decision variance** — the metric that actu
 whether a review board is reliable (single-run LLM verdicts are near-arbitrary). Reliability
 you can reproduce beats reliability you're asked to trust.
 
-**Measured** (2026-10-09 · v0.12.0 · Claude Opus 5.5 · `--light` · 5 runs × 3 fixtures):
+**Measured** (2026-10-09 · v0.12.0 · Claude Opus 5.5 · Claude Code 2.1.287 · effort not pinned · `--light` · 5 runs × 3 fixtures):
 
 | Fixture | Stage | Decision, 5 runs | `risk_score` | Expected |
 | --- | --- | --- | --- | --- |
@@ -292,6 +292,9 @@ code-running tools removed:
 ```bash
 claude -p "/boardroom:review" --restricted --strict-mcp-config --plugin-dir <path-to-boardroom> --tools "Read,Grep,Glob,Agent" --allowedTools Read Grep Glob Agent
 ```
+
+Needs **Claude Code 2.1.316 or later**: earlier versions let a `--restricted` session upload
+files from outside the working directory when a Read rule allowed them.
 
 `--restricted` ignores your settings and drops the tools that run code or fetch from the
 web. Bash is left out entirely: even "read-only" commands can run others (`find -exec`,
