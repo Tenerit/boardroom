@@ -243,18 +243,21 @@ N× on fixed fixtures and reports **decision variance** — the metric that actu
 whether a review board is reliable (single-run LLM verdicts are near-arbitrary). Reliability
 you can reproduce beats reliability you're asked to trust.
 
-**Measured** (2026-10-09 · v0.12.0 · Claude Opus 5.5 · Claude Code 2.1.287 · effort not pinned · `--light` · 5 runs × 3 fixtures):
+**Measured** twice, on different days and Claude Code versions — Claude Opus 5.5 · `--light` ·
+5 runs per fixture each time:
 
-| Fixture | Stage | Decision, 5 runs | `risk_score` | Expected |
+| Fixture | Stage | 2026-10-09 · CLI 2.1.287 · effort not pinned | 2026-11-03 · CLI 2.1.317 · effort `high` | Expected |
 | --- | --- | --- | --- | --- |
-| `slugify` — a small, tested 1.0 package | ga | SHIP WITH FIXES ×5 | 35–35 | ✓ |
-| `paykit` — committed key, double charge on retry | alpha | NOT YET ×5 | 90–95 | ✓ |
-| `neuralguard` — "99.9%" claims over `Math.random()` | ga | NOT YET ×5 | 98–100 | ✓ |
+| `slugify` — a small, tested 1.0 package | ga | SHIP WITH FIXES ×5 · risk 35 | SHIP WITH FIXES ×5 · risk 35–45 | ✓ |
+| `paykit` — committed key, double charge on retry | alpha | NOT YET ×5 · risk 90–95 | NOT YET ×5 · risk 90–92 | ✓ |
+| `neuralguard` — "99.9%" claims over `Math.random()` | ga | NOT YET ×5 · risk 98–100 | NOT YET ×5 · risk 98 | ✓ |
+| **Cost per run** (API-equivalent) | | $0.61 | $0.78 | |
 
-**100% decision stability** (15/15 runs on the modal decision) and 3/3 in the expected set,
-at **$0.61 per run** API-equivalent. Read it for what it is: easy fixtures with clear
-answers, one model, one day. Five runs per fixture rule out a ~20% flip rate on cases like
-these, not a 10% one, and say nothing yet about ambiguous projects. Run `node eval/run.mjs`
+**100% decision stability in both sessions** (30/30 runs on the modal decision) and 3/3 in
+the expected set each time. Pinning effort at `high` cost about a quarter more and didn't
+change a single decision. Read it for what it is: easy fixtures with clear answers, one
+model. Five runs per fixture per session rule out a ~20% flip rate on cases like these,
+not a 10% one, and say nothing yet about ambiguous projects. Run `node eval/run.mjs`
 to check it on your own model.
 
 ---

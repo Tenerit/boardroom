@@ -3,6 +3,13 @@
 All notable changes to boardroom. Format follows [Keep a Changelog](https://keepachangelog.com);
 this project uses [semantic versioning](https://semver.org).
 
+## [Unreleased]
+### Eval
+- **Second stability measurement, 2026-11-03** (Claude Code 2.1.317, effort pinned at
+  `high`): 100% decision stability again (15/15) and 3/3 expected, at $0.78 per run versus
+  $0.61 unpinned. Two sessions, two CLI versions, no decision changed. The runner now pins
+  effort and records the CLI version on every run; `--restricted` needs Claude Code ≥ 2.1.316.
+
 ## [0.12.0] — 2026-10-09
 ### Measured — first real stability number
 The board was run for real, headless, for the first time since v0.6: 15 runs (`--light`,
