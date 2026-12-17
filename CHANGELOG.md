@@ -4,6 +4,26 @@ All notable changes to boardroom. Format follows [Keep a Changelog](https://keep
 this project uses [semantic versioning](https://semver.org).
 
 ## [Unreleased]
+### Changed — the stage now decides who sits, and what can't be held against you
+Real reviews of a project still being built kept answering "you have no customers", even
+after the chair had correctly set the stage to dev: four hats made five user interviews the
+top blocker. The prompts themselves asked for it, and the stage only changed the order of
+the hats, never who came.
+- **Seating by stage.** At dev: architect, user, skeptic, light security. SRE joins at alpha,
+  UX and product at beta, the investor at ga. `--hats=` still seats anyone.
+- **New hat: 🙋 User.** Plays the person the project is for and does the main job with it,
+  while there are no real users to ask. A role, not evidence: it may show a wrong amount,
+  never claim that people will buy.
+- **"Not expected yet".** Missing users, interviews, revenue, pricing or moat at an early stage
+  is no longer a finding, a lower score or an action. It goes in a short *For the next
+  stage* section. False claims and wrong results still count at every stage, and all of it
+  counts when the question is whether to buy, invest or adopt.
+- **The stage comes from who uses the project today**, not from how polished the repo looks.
+  If the signals disagree, the chair asks.
+- Checked once before and after on a polished project nobody uses yet: NEEDS PROOF
+  ("no gardener has been consulted") became SHIP WITH FIXES, with no such complaint and the
+  same two main defects found. One run each: a check, not a measurement.
+
 ### Eval
 - **Second stability measurement, 2026-11-03** (Claude Code 2.1.317, effort pinned at
   `high`): 100% decision stability again (15/15) and 3/3 expected, at $0.78 per run versus

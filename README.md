@@ -11,7 +11,7 @@
 ![boardroom — a board of expert hats reviews your project and hands you a GO/NO-GO decision](assets/social-preview.png)
 
 `boardroom` is a Claude Code plugin. Run `/boardroom:review` and a panel of expert
-hats — architect, security, SRE, UX, product, investor, skeptic, cost — each study
+hats — architect, security, SRE, UX, user, product, investor, skeptic, cost — each study
 your project **in parallel** through their own lens. The chair then hands you a
 **GO/NO-GO decision** and, more importantly, the **trade-offs you have to decide**
 yourself.
@@ -102,20 +102,26 @@ No flag? The chair auto-sizes the board to the project and infers its stage.
 
 ### Judged for its stage
 
-A prototype and a product you sell are not held to the same bar. boardroom reads the
-project's lifecycle stage — `dev` · `alpha` · `beta` · `ga` (commercialisation) — from its
-version, badges, releases, CI and users, or takes it from `--stage`. The stage changes
-**who leads the board** and **how harsh each hat is**:
+A prototype and a product you sell are not held to the same bar. boardroom settles the
+project's stage — `dev` · `alpha` · `beta` · `ga` (commercialisation) — from what you say or
+`--stage`, else from **who uses it today**. A tidy CI, a pricing page or a thousand tests
+don't make a project look launched. If the signals disagree, it asks you. The stage changes
+**who sits** and **what can't be held against you yet**:
 
-| Stage | The board asks | Not a blocker yet |
-| --- | --- | --- |
-| `dev` | Is the approach sound — are we fooling ourselves? | tests, monitoring, docs, moat |
-| `alpha` | Does the core loop work for a few friendly users? | polish, scale, onboarding |
-| `beta` | Is it safe and usable for real users? | some rough edges (not data loss or auth holes) |
-| `ga` | Is it safe to sell, and will it hold? | — everything counts |
+| Stage | Stays home | The board asks | Not expected yet, so not criticised |
+| --- | --- | --- | --- |
+| `dev` | SRE, UX, product, investor | Does the approach work, and what should change before building further? | users, interviews, field data, revenue, pricing, moat · tests, monitoring, polish |
+| `alpha` | UX, product, investor | Does the core loop work for a few friendly users? | traction, revenue, pricing, moat · onboarding, scale |
+| `beta` | investor | Is it safe and usable for real users? | revenue, moat · large scale |
+| `ga` | user | Is it safe to sell, and will it hold? | — everything counts |
 
-"No tests" is a 🟢 on a prototype and a 🔴 on a paying-customer release. A committed live
-secret or exposed user data blocks at every stage. The decision always names the stage,
+While there are no real users to ask, the 🙋 **User** hat plays the person you build for and
+does the main job with your project. It is a role, not evidence: it can show you a wrong
+amount, not that people will buy. What will start to count later is listed once, under
+*For the next stage*. `--hats=investor` still seats anyone you want at any stage.
+
+A committed live secret or exposed user data blocks at every stage, and a claim you make
+that isn't true always counts against you. The decision always names the stage,
 so **SHIP as a beta** is never mistaken for "ready for GA".
 
 ### Review every PR ⭐
@@ -164,6 +170,7 @@ the parts that *do* have a right answer.
 | 🔒 **Security** | authz, secrets, injection, SSRF, supply chain |
 | 🛠️ **SRE** | reliability, failure modes, observability, deploy/rollback |
 | 🎨 **UX** | first-run friction, clarity, hierarchy, consistency |
+| 🙋 **User** | plays the person it's for and does the main job with it (before you have real users) |
 | 📦 **Product** | who it's for, problem fit, scope, positioning |
 | 💰 **Investor** | moat, market, traction, kill-risks |
 | 🕵️ **Skeptic** | red-teams the headline claim and the load-bearing assumptions |
@@ -181,7 +188,7 @@ miss (seated only when your project actually calls a model).
 The `/boardroom:review` skill acts as the **chair**:
 
 1. **Recon once** → builds a shared project map (so the hats don't each re-read the repo).
-2. **Assembles the right board** → matches hats to the project type (a script gets 2 hats; a SaaS gets all of them).
+2. **Assembles the right board** → matches hats to the project's type and stage (a script gets 2 hats; a SaaS at launch gets nearly all of them).
 3. **Convenes in parallel** → each hat reviews its lane in its own context window.
 4. **Decides** → reconciles the verdicts into the decision + trade-offs report.
 
