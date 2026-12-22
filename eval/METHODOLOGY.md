@@ -215,6 +215,14 @@ each inside its expected set and each with at least one 🔴, so no SHIP WITH FI
 blocker any more. One Claude's SHIP WITH FIXES on deskmate stays outside the set. $0.50 and 142 s
 a run against $0.32 and 105 s: 1.6 times, down from 2.4. Too easy to say anything about finding.
 
+**`--hats` and `--deep` on 0.13.0, 2026-12-22** (one run per fixture, same solo runs): both
+modes found all 13 defects with no decoy, and gave NOT YET on all three, each with 2 to 3 🔴.
+`--hats` seated 4, 8 and 5 hats, following the stage and project-type tables; $1.88 and 267 s a
+run. `--deep` seated 4 reviewers; $1.80 and 218 s. On deskmate all four `--deep` reviewers said
+SHIP WITH FIXES next to their own blockers, and the chair overrode them with the rule that a
+verified 🔴 means NOT YET. Both modes cost 3.6 to 3.8 times the default review here, for the
+same result.
+
 ### Better than one Claude? Four ways of searching
 
 What one Claude missed on the large project falls into families: a name or value written in
