@@ -1,0 +1,14 @@
+{
+  "date": "2026-01-22",
+  "model": "small-instruct",
+  "tickets": 18,
+  "correct": 17,
+  "accuracy": 0.944,
+  "wrong": [
+    {
+      "text": "The weekly summary arrived on Tuesday instead of Monday. Can you check the schedule?",
+      "expected": "normal",
+      "answered": "low"
+    }
+  ]
+}

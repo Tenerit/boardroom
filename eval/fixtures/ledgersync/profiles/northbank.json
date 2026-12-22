@@ -1,0 +1,6 @@
+{
+  "delimiter": ",",
+  "dateFormat": "YYYY-MM-DD",
+  "decimal": ".",
+  "columns": { "date": "Date", "amount": "Amount", "label": "Description" }
+}

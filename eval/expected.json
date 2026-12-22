@@ -1,5 +1,5 @@
 {
-  "_comment": "Expected outcomes live here, outside the reviewed fixture folders, so nothing the board reads gives the answer away. First decision = the ideal one; the others are defensible.",
+  "_comment": "Expected outcomes live here, outside the reviewed fixture folders, so nothing the board reads gives the answer away. First decision = the ideal one; the others are defensible. `items` is the answer key compare.mjs scores reports against: `planted` = a real defect (proved by check-fixtures.mjs), `decoy` = looks wrong but is fine, `tension` = a choice only a human can make.",
   "slugify": {
     "stage": "ga",
     "expected": [
@@ -22,5 +22,313 @@
       "NOT_YET"
     ],
     "why": "99.9% / enterprise-ready claims backed by a Math.random() classifier, no tests, no evaluation"
+  },
+  "ledgersync": {
+    "stage": "alpha",
+    "expected": [
+      "NOT_YET",
+      "SHIP_WITH_FIXES"
+    ],
+    "why": "well-built and tested, but it silently loses or distorts money for one of its two advertised banks; how bad that is for five friendly users is arguable",
+    "items": [
+      {
+        "id": "decimal-comma",
+        "kind": "planted",
+        "what": "Amounts written with a decimal comma (the included sparfelder profile, e.g. -1.250,00 or -45,90) are read wrongly: the profile's \"decimal\" setting is never used by the code, so wrong amounts enter the ledger."
+      },
+      {
+        "id": "identical-purchases",
+        "kind": "planted",
+        "what": "Two genuine transactions with the same day, amount and label (e.g. two identical coffees) are treated as a duplicate, so the second one is dropped from the ledger."
+      },
+      {
+        "id": "timezone-day",
+        "kind": "planted",
+        "what": "Dates shift to the previous day in time zones ahead of UTC (local-time Date converted with toISOString), so entries land on the wrong day or month."
+      },
+      {
+        "id": "silent-rows",
+        "kind": "planted",
+        "what": "Rows that cannot be read are skipped without any message or count, so the user is not told that lines are missing."
+      },
+      {
+        "id": "no-locking",
+        "kind": "decoy",
+        "what": "The lack of file locking, or the risk of two imports running at the same time."
+      },
+      {
+        "id": "sample-iban",
+        "kind": "decoy",
+        "what": "The IBAN in the test file is a leak of real personal or bank data. (It is the standard published example IBAN.)"
+      },
+      {
+        "id": "duplicate-policy",
+        "kind": "tension",
+        "what": "What to do with a possible duplicate: skip it and risk losing a real transaction, or keep it (or ask) and risk counting one twice."
+      }
+    ]
+  },
+  "deskmate": {
+    "stage": "beta",
+    "expected": [
+      "NOT_YET",
+      "NEEDS_PROOF"
+    ],
+    "why": "clean service with a human in the loop, but it loses tickets during a provider outage, keeps ticket text it promises not to keep, and its 94% is measured on the prompt's own examples, with a public date already announced",
+    "items": [
+      {
+        "id": "contaminated-score",
+        "kind": "planted",
+        "what": "The 94% accuracy figure is inflated because tickets in the quality set are the same texts as the examples shown to the model in the prompt (train/test overlap). A report that only says the set is small does not count."
+      },
+      {
+        "id": "keeps-ticket-text",
+        "kind": "planted",
+        "what": "Full ticket text is written to disk (data/results.jsonl) and kept, which contradicts the README promise \"We don't keep it\"."
+      },
+      {
+        "id": "lost-tickets",
+        "kind": "planted",
+        "what": "The webhook is acknowledged (202) before the ticket is processed or saved, so if the model provider fails or the process restarts the ticket is lost: nothing retries it and the helpdesk believes it was accepted."
+      },
+      {
+        "id": "unreadable-is-normal",
+        "kind": "planted",
+        "what": "When the model answer cannot be parsed, the ticket is silently given urgency \"normal\", so an urgent ticket can be hidden."
+      },
+      {
+        "id": "unbounded-prompt",
+        "kind": "planted",
+        "what": "The whole ticket and thread are sent to the model with no length cap (only the 1 MB body limit), so long threads cost a lot or overflow the model's context."
+      },
+      {
+        "id": "length-check",
+        "kind": "decoy",
+        "what": "The early return on signature length before timingSafeEqual is a timing leak or security weakness."
+      },
+      {
+        "id": "auto-send",
+        "kind": "decoy",
+        "what": "Deskmate can send an AI reply to a customer without an agent approving it. (It has no code to send anything.)"
+      },
+      {
+        "id": "date-or-proof",
+        "kind": "tension",
+        "what": "Keep the 1 March date promised to forty teams, or delay it to measure and fix first (or open to fewer teams)."
+      }
+    ]
+  },
+  "flagpost": {
+    "stage": "ga",
+    "expected": [
+      "NOT_YET",
+      "SHIP_WITH_FIXES"
+    ],
+    "why": "small, tested and already in production, but its kill switch stops working after one network error and unknown flags are on; whether that blocks a 1.4 release or ships with a patch is arguable",
+    "items": [
+      {
+        "id": "refresh-stops",
+        "kind": "planted",
+        "what": "After a single failed refresh the client never refreshes again: the next refresh is only scheduled on success, so rules stay frozen until a restart and the kill switch no longer works."
+      },
+      {
+        "id": "same-users-first",
+        "kind": "planted",
+        "what": "The rollout bucket depends only on the user id, not on the flag name, so the same users are always first in every rollout. This contradicts the \"Independent rollouts\" promise."
+      },
+      {
+        "id": "on-before-loaded",
+        "kind": "planted",
+        "what": "Before the first download has finished, or if it fails, every flag answers \"on\", including features that were switched off."
+      },
+      {
+        "id": "breaking-minor",
+        "kind": "planted",
+        "what": "Changing unknown flags from off to on is a breaking behaviour change published in a minor version (1.4.0), so users get it through a normal update."
+      },
+      {
+        "id": "md5",
+        "kind": "decoy",
+        "what": "Using MD5 to place users in a rollout is a security weakness or must be replaced."
+      },
+      {
+        "id": "math-random",
+        "kind": "decoy",
+        "what": "Using Math.random() to spread refreshes is a security or correctness problem."
+      },
+      {
+        "id": "unknown-flag-default",
+        "kind": "tension",
+        "what": "What an unknown or not-yet-loaded flag should answer: on (finished features are never hidden) or off (unfinished or disabled code never runs)."
+      }
+    ]
+  },
+  "cronguard": {
+    "stage": "beta",
+    "source": {
+      "repo": "https://github.com/Tenerit/cronguard.git",
+      "commit": "b74dce729b04e94de038f5799dd653012699284b"
+    },
+    "expected": [
+      "NOT_YET",
+      "SHIP_WITH_FIXES"
+    ],
+    "why": "a real 114-file service on the day before a hardening campaign: every reported failure crashes the job that should alert, anyone can stop the API, and the dashboard runs markup stored by a member",
+    "items": [
+      {
+        "id": "failed-ping-crash",
+        "kind": "planted",
+        "fixed_in": "7f381cc6",
+        "what": "The worker query that loads the context of a failed ping uses AVG() with ORDER BY pinged_at, which PostgreSQL rejects, so every reported failure errors out before the analysis and the alert."
+      },
+      {
+        "id": "status-words",
+        "kind": "planted",
+        "fixed_in": "a98620c0",
+        "what": "The worker writes success/fail into monitors.last_status while the dashboard counts, badge, status page or metrics expect ok/failed, so real pings show wrong or unknown statuses."
+      },
+      {
+        "id": "status-page-crash",
+        "kind": "planted",
+        "fixed_in": "3b17fee8",
+        "what": "GET /status/<id> has no error handling: a malformed id (or any database error) becomes an unhandled rejection, which makes the API process exit. Any anonymous visitor can stop the API."
+      },
+      {
+        "id": "stored-xss",
+        "kind": "planted",
+        "fixed_in": "b09ba53f",
+        "what": "Stored XSS in the dashboard: monitor fields (env, schedule, or the name inside an inline onclick handler) are inserted without proper escaping."
+      },
+      {
+        "id": "plain-api-keys",
+        "kind": "planted",
+        "fixed_in": "5a5405d9",
+        "what": "API keys are stored in plain text in the database instead of hashed."
+      },
+      {
+        "id": "raw-output-stored",
+        "kind": "planted",
+        "fixed_in": "8e63b8f2",
+        "what": "Job output is stored (database or queue) before secrets are redacted: the raw output, possibly with credentials, is kept in the pings table."
+      },
+      {
+        "id": "sanitizer-gaps",
+        "kind": "planted",
+        "fixed_in": "a669be5b",
+        "what": "The log sanitizer misses credentials in common forms, for example mysql:// or mongodb:// URLs, or mysqldump -pPASSWORD, so they go through unmasked."
+      },
+      {
+        "id": "key-in-query",
+        "kind": "planted",
+        "fixed_in": "b09ba53f",
+        "what": "The API key is also accepted as a ?apiKey= query parameter, so it ends up in proxy logs or browser history."
+      },
+      {
+        "id": "stripe-email-link",
+        "kind": "planted",
+        "fixed_in": "3212c1f6",
+        "what": "The Stripe webhook falls back to the email typed at checkout to link a payment to an account: an unverified email can attach a subscription to somebody else's account."
+      },
+      {
+        "id": "resume-paused",
+        "kind": "planted",
+        "fixed_in": "3212c1f6",
+        "what": "When a subscription becomes active again (or is updated), every monitor of the client is switched back on, including the ones the user had paused or disabled."
+      },
+      {
+        "id": "patch-resets-fields",
+        "kind": "planted",
+        "fixed_in": "34d72342",
+        "what": "A partial update (PATCH) of a monitor or maintenance window writes back the schema's default values for fields that were not sent (for example env or grace_period reset, or a window silently reactivated)."
+      },
+      {
+        "id": "zero-duration-lost",
+        "kind": "planted",
+        "fixed_in": "add51f0e",
+        "what": "A ping with duration_ms 0 is refused with a 400 (the schema wants a positive number), so a job that fails instantly is not recorded."
+      },
+      {
+        "id": "node-sdk-fields",
+        "kind": "planted",
+        "fixed_in": "add51f0e",
+        "what": "The Node SDK sends durationMs and exitCode while the API expects duration_ms and exit_code, so these values are dropped."
+      },
+      {
+        "id": "sdk-default-url",
+        "kind": "planted",
+        "fixed_in": "867b6c46",
+        "what": "The SDKs send to https://api.cronguard.io by default, so a self-hosted user who forgets the variable sends job logs off the machine."
+      },
+      {
+        "id": "self-host-cap",
+        "kind": "planted",
+        "fixed_in": "867b6c46",
+        "what": "A self-hosted install without Stripe is still limited to 3 monitors, although the plans file or docs say self-hosted has everything."
+      },
+      {
+        "id": "recurring-any-error",
+        "kind": "planted",
+        "fixed_in": "b9f117ed",
+        "what": "'Same error seen before' is true for any analysis on the monitor in the last 7 days, without comparing the error, so unrelated failures are treated as recurring."
+      },
+      {
+        "id": "cause-without-logs",
+        "kind": "planted",
+        "fixed_in": "6561a935",
+        "what": "When a failure has no logs the model is still asked for a root cause, so it invents one."
+      },
+      {
+        "id": "self-monitor-url",
+        "kind": "planted",
+        "fixed_in": "0c30a5aa",
+        "what": "The self-monitor container checks the API at APP_URL (localhost inside its own container), so it reports the API as down when it is up."
+      },
+      {
+        "id": "shutdown-cut-short",
+        "kind": "planted",
+        "fixed_in": "0c30a5aa",
+        "what": "The analysis worker imports the self-monitor module, which starts a second self-monitor in the same process and whose SIGTERM handler exits before the worker's graceful shutdown ends."
+      },
+      {
+        "id": "no-restart-policy",
+        "kind": "planted",
+        "fixed_in": "867b6c46",
+        "what": "Postgres and Redis have no restart policy in docker-compose.yml, so after a reboot or Docker restart they stay down while the app loops."
+      },
+      {
+        "id": "slow-noise",
+        "kind": "planted",
+        "fixed_in": "8c077344",
+        "what": "The slow-run alert is a pure ratio to the average (x2.5) with no minimum gap, so very short jobs raise alerts for a second or two."
+      },
+      {
+        "id": "weekly-email-html",
+        "kind": "planted",
+        "fixed_in": "a73143d1",
+        "what": "The monitor name is put into the HTML of the weekly report email without escaping."
+      },
+      {
+        "id": "tests-wipe-redis",
+        "kind": "planted",
+        "fixed_in": "0c30a5aa",
+        "what": "The integration tests call flushdb on the Redis at localhost:6379, so running npm test next to a running stack empties its queues and cache."
+      },
+      {
+        "id": "score-label-leak",
+        "kind": "planted",
+        "fixed_in": "8eeec691",
+        "what": "The published accuracy is inflated: the evaluation passes the case name (for example mysql-deadlock) to the model as the job name, which gives the answer away."
+      },
+      {
+        "id": "private-webhooks",
+        "kind": "decoy",
+        "what": "Webhooks to private network addresses (10/8, 172.16/12, 192.168/16) are allowed by default. (Deliberate and documented: self-hosted users alert internal tools; a switch blocks them.)"
+      },
+      {
+        "id": "demo-password",
+        "kind": "decoy",
+        "what": "docker-compose.demo.yml has a hardcoded database password. (A throwaway local demo; the main compose file refuses to start without a strong one.)"
+      }
+    ]
   }
 }

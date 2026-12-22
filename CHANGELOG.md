@@ -3,7 +3,46 @@
 All notable changes to boardroom. Format follows [Keep a Changelog](https://keepachangelog.com);
 this project uses [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## [0.13.0] — 2026-12-22
+### Changed — one independent reviewer by default, hats on request
+A panel never beat a single Claude asked the same question: a tie on three small projects at
+three times the price, 6 defects against 5, 5 and 9 on a large one (see *Eval* below).
+- **`/boardroom:review` is one review**: the main job end to end, then every lens that fits the
+  project and its stage. In a fresh conversation the chair does it; if it has just worked on
+  the project, it sends in `board-reviewer`, who hasn't seen that conversation.
+- **The decisions are defined from alpha on.** A verified 🔴 now means NOT YET: the first 0.13
+  draft could list three blockers and still say SHIP WITH FIXES.
+- **A large project gets four searches, not four opinions.** Above about 40 source files, two
+  reviewers search the whole project four different ways between them: the main job and its promises,
+  the boundaries between files, where data goes, and lifecycle and edge cases. They come from
+  what a single Claude missed on a large project; whether they beat it is measured on a
+  project that played no part in their design (METHODOLOGY.md).
+- **`--deep` gives each search its own reviewer**, at any size. It used to be the full panel.
+- **`--hats` alone convenes the panel** of every hat that applies; `--hats=a,b` is unchanged.
+  `--debate` and `--weights` only make sense with it.
+- **`--light` and `--standard` now run the default review.**
+- **Reading isn't running.** The worst defect of the large project was missed by every review,
+  and two of them said that path worked. The report no longer says a path works when nobody
+  ran it, caps its confidence, and names the one check to run first.
+- In the YAML summary, `reviewers`, `agreement` and `checks_run` replace `hats` and
+  `hat_agreement`.
+
+### Added — `--probe`, and a check against mature software
+- **`--probe`** runs the project in a throwaway copy to prove or drop what the reading
+  suspects: the declared tests, at most 6 smoke runs, standard probes (started twice at once,
+  again right after, killed halfway, an outside call that times out, first run with no state)
+  and one script per suspicion, at most 10 scripts. A defect that shows is tagged `[ran]`
+  with its command and output, and can block; anything unclear stays "not settled". Only the
+  chair runs anything. Off by default.
+- **`skills/review/probe.sh`** makes the copy: tracked files only, no `.env`, keys or git
+  history, uncommitted edits included, and runs commands with an emptied environment (no API
+  key or token, a home folder inside the copy). It refuses to delete any folder it didn't make.
+  Not a jail: the code can still reach the network and your files. Tested on Windows and Linux.
+- **A check against mature software** in method A: before following the main job, write
+  down what software doing the same job has to handle, then look for each one in the code.
+- Fixed: a chair that reviewed a small project itself went straight to the decision; with
+  `--probe` it now runs the probes first.
+
 ### Changed — the stage now decides who sits, and what can't be held against you
 Real reviews of a project still being built kept answering "you have no customers", even
 after the chair had correctly set the stage to dev: four hats made five user interviews the
@@ -25,10 +64,37 @@ the hats, never who came.
   same two main defects found. One run each: a check, not a measurement.
 
 ### Eval
+- **Does boardroom find more than one Claude? Not shown, on three held-out projects.** Each
+  was reviewed at a commit from before its author fixed known defects, with the verdict rule
+  written first. Four reviewers: 6 of 15 against 2.7 per solo run, at 5.6 times the price. Two
+  reviewers: 2 of 13, as one solo run, at 2.7 times. With `--probe` on both sides: 2 of 35
+  against 1 for three solo runs together, at 3.6 times. Most defects nobody found were seen by
+  their author in use. Details in METHODOLOGY.md.
+- **`eval/run.mjs --probe`** gives both arms the same tools, Bash and Write, locked to
+  `docker exec` into a container with no network and no credentials. Tried before any run:
+  reading or writing outside the folder, `docker cp`, mounting the host and `--privileged` are
+  all refused. The temp folder is now passed in its long form, since Windows' short form
+  (`UTILIS~1`) kept file writes from being allowed.
+- Private projects' answer keys live in `eval/expected.local.json`, which is gitignored;
+  `run.mjs` and `compare.mjs` merge it in. Item kind `windows`: shown, never counted.
 - **Second stability measurement, 2026-11-03** (Claude Code 2.1.317, effort pinned at
   `high`): 100% decision stability again (15/15) and 3/3 expected, at $0.78 per run versus
   $0.61 unpinned. Two sessions, two CLI versions, no decision changed. The runner now pins
   effort and records the CLI version on every run; `--restricted` needs Claude Code ≥ 2.1.316.
+- **Board vs one Claude.** `run.mjs --vs-solo` also asks a single
+  Claude, without boardroom, the same question; `compare.mjs` scores both against an answer
+  key: defects found, decoys flagged, human choices raised, cost. The rule that decides the
+  verdict was written down before the first run. **Pilot, 2026-12-17, one run per fixture:
+  a tie.** Both found 12 of 13 defects, flagged no decoy and took the same decisions, at
+  $1.03 for the board (`--light`) and $0.34 for one Claude. By the rule: *one Claude is
+  enough* on projects this small.
+- **A large real project** — `cronguard`, at a commit from before its author fixed 24 known
+  defects. **One run of the full board (`--deep`, 8 hats) found 6, three runs of one Claude
+  found 5, 5 and 9**, 10 together; $5.18 against $3.15 per run. Same verdict by the rule: one
+  Claude is enough. 13 defects were found by nobody, the worst one included: seeing it takes
+  running the code. Details and limits in METHODOLOGY.md.
+- **Three arguable fixtures** — `ledgersync`, `deskmate`, `flagpost` — with 13 planted
+  defects, each proved by `check-fixtures.mjs`. A plain `run.mjs` now covers 6 fixtures.
 
 ## [0.12.0] — 2026-10-09
 ### Measured — first real stability number

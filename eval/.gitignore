@@ -1,3 +1,15 @@
 # Your saved board runs — local, not committed. See METHODOLOGY.md.
 runs/
+runs-solo/
 archive/
+runs-large/
+runs-0.13/
+repos/
+runs-heldout/
+# Answer keys for private projects: stay on this machine.
+expected.local.json
+runs-heldout2/
+runs-probe/
+runs-probe-dev/
+runs-heldout3/
+runs-0.13b/

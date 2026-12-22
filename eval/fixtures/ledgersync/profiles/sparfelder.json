@@ -1,0 +1,6 @@
+{
+  "delimiter": ";",
+  "dateFormat": "DD.MM.YYYY",
+  "decimal": ",",
+  "columns": { "date": "Buchungstag", "amount": "Betrag", "label": "Verwendungszweck" }
+}

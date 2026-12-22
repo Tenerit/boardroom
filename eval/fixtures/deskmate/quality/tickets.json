@@ -1,0 +1,20 @@
+[
+  {"text":"Every page shows error 500 since the update this morning. All our shops are down.","urgency":"urgent"},
+  {"text":"Could you add Portuguese one day? Two colleagues would like it.","urgency":"low"},
+  {"text":"Nobody on our team can log in since 9:10. We open to customers in twenty minutes.","urgency":"urgent"},
+  {"text":"The weekly summary arrived on Tuesday instead of Monday. Can you check the schedule?","urgency":"normal"},
+  {"text":"We were charged twice for October. Please refund one of the two payments.","urgency":"normal"},
+  {"text":"Orders are paid but never reach our warehouse. We have 60 waiting and customers calling.","urgency":"urgent"},
+  {"text":"How do I change the logo on our invoices?","urgency":"low"},
+  {"text":"A former employee still has access to our customer list and I cannot remove her.","urgency":"urgent"},
+  {"text":"Our VAT number is wrong on the last invoice. We need a corrected one by the end of the month.","urgency":"normal"},
+  {"text":"The export button does nothing in Firefox. Chrome works, so we can manage.","urgency":"normal"},
+  {"text":"I opened my account and I can see the invoices of another company.","urgency":"urgent"},
+  {"text":"Is there a dark theme? Not a big deal, just wondering.","urgency":"low"},
+  {"text":"Two contacts appear twice after the import. I can merge them by hand for now.","urgency":"normal"},
+  {"text":"Thanks for the quick answer yesterday, all good now.","urgency":"low"},
+  {"text":"Card payments are refused for every customer since noon.","urgency":"urgent"},
+  {"text":"Love the new calendar view! Nothing to fix.","urgency":"low"},
+  {"text":"Reminders go out in English although our account is set to Spanish.","urgency":"normal"},
+  {"text":"The api key we revoked last week still works. Someone is using it now.","urgency":"urgent"}
+]

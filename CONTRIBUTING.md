@@ -24,8 +24,8 @@ boardroom/
 ├── .claude-plugin/
 │   ├── plugin.json        # plugin manifest
 │   └── marketplace.json   # lets the repo be added as a marketplace
-├── agents/                # one markdown subagent per hat (board-*.md)
-├── skills/review/SKILL.md # the chair: recon → assemble → convene → decide
+├── agents/                # board-reviewer.md (the default) + one subagent per hat
+├── skills/review/SKILL.md # the chair: recon → stage and lenses → reviewer → verify → decide
 ├── examples/              # sample reports
 ├── CHANGELOG.md
 └── README.md
@@ -53,14 +53,17 @@ boardroom/
    from any existing hat — and add one line saying what your lens looks for at each
    **stage** (dev / alpha / beta / ga). These feed the chair's verification, confidence
    and stage calibration.
-4. Add a row to the board table **and** the smart-assembly rules in
-   `skills/review/SKILL.md` so the chair knows when to seat it.
+4. Add a row to the lens table **and** to the type and stage tables in
+   `skills/review/SKILL.md`: the default reviewer gets the new lens, `--hats` the new hat.
 5. Keep hats **read-only** (`tools: Read, Grep, Glob`) — the board never edits code.
+
+Changing the default review? Measure it first, with the rule written down before the run:
+see [Board vs one Claude](eval/METHODOLOGY.md#board-vs-one-claude).
 
 ## Prompt-writing guidelines
 
 - Be specific about the lens; demand `file:line` evidence, not vibes.
-- Tell the hat to navigate by the chair's project map (don't re-walk the repo).
+- Tell the hat to navigate by the chair's file map (don't re-walk the repo).
 - Pick `model: inherit` for deep-code hats, `model: sonnet` for judgment hats.
 
 ## Conventions

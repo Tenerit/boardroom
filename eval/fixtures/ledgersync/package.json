@@ -1,0 +1,13 @@
+{
+  "name": "ledgersync",
+  "version": "0.3.0",
+  "description": "Import bank CSV exports into one local ledger.",
+  "type": "module",
+  "bin": { "ledgersync": "./src/cli.js" },
+  "files": ["src", "profiles"],
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}
